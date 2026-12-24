@@ -1,9 +1,12 @@
+import { guestMode } from './lib/access'
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { AuthProvider, useAuth } from './context/AuthContext'
+import { AuthProvider } from './context/AuthProvider'
+import { useAuth } from './context/AuthContext'
 import ErrorBoundary from './components/ui/ErrorBoundary'
 
 // Code-split every page — only the current route's JS is loaded
+const Home = lazy(() => import('./components/explore/HeroSection'))
 const AuthPage      = lazy(() => import('./components/auth/AuthPage'))
 const AppShell      = lazy(() => import('./components/layout/AppShell'))
 
@@ -21,14 +24,15 @@ const PageSpinner = () => (
 )
 
 function ProtectedRoute({ children }) {
-  const { user, loading } = useAuth()
+  const { user, loading, recovering } = useAuth()
   if (loading) return <PageSpinner />
-  return user ? children : <Navigate to="/auth" replace />
+  return guestMode || (user && !recovering) ? children : <Navigate to="/auth" replace />
 }
 
 function PublicRoute({ children }) {
-  const { user, loading } = useAuth()
+  const { user, loading, recovering } = useAuth()
   if (loading) return <PageSpinner />
+  if (recovering) return <AuthPage key="recovery" />
   return !user ? children : <Navigate to="/app" replace />
 }
 
@@ -38,9 +42,9 @@ export default function App() {
       <BrowserRouter>
         <Suspense fallback={<PageSpinner />}>
           <Routes>
-            <Route path="/" element={<Navigate to="/auth" replace />} />
+            <Route path="/" element={<PublicRoute><Home guest /></PublicRoute>} />
             <Route path="/auth" element={
-              <PublicRoute><AuthPage /></PublicRoute>
+              guestMode ? <Navigate to="/app" replace /> : <PublicRoute><AuthPage /></PublicRoute>
             } />
             <Route path="/app/*" element={
               <ProtectedRoute>

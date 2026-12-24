@@ -1,3 +1,4 @@
+import { guestMode } from './access'
 import { createClient } from '@supabase/supabase-js'
 
 const url = import.meta.env.VITE_SUPABASE_URL
@@ -23,9 +24,9 @@ export const supabase = createClient(
   isSupabaseConfigured ? key : 'public-anon-key',
   {
     auth: {
-      autoRefreshToken: isSupabaseConfigured,
-      persistSession: isSupabaseConfigured,
-      detectSessionInUrl: isSupabaseConfigured,
+      autoRefreshToken: isSupabaseConfigured && !guestMode,
+      persistSession: isSupabaseConfigured && !guestMode,
+      detectSessionInUrl: isSupabaseConfigured && !guestMode,
     },
   }
 )

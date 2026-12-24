@@ -217,7 +217,7 @@ function AddModModal({ open, onClose, vehicle }) {
 export default function GarageProfile() {
   const { user } = useAuth()
   const { data: dbVehicles } = useMyVehicles()
-  const username = user?.user_metadata?.username || 'You'
+  const username = user?.user_metadata?.username || 'Guest garage'
 
   const vehicles = (dbVehicles?.length ? dbVehicles.map((v, i) => ({
     id: v.id, type: v.type, make: v.make, model: v.model, trim: v.trim ?? '',
@@ -250,17 +250,15 @@ export default function GarageProfile() {
           <div style={{ flex:1, minWidth:220, paddingBottom:'0.25rem' }}>
             <div style={{ display:'flex', alignItems:'center', gap:'0.6rem', flexWrap:'wrap', marginBottom:'0.35rem' }}>
               <h1 style={{ fontFamily:D.display, fontSize:'1.6rem', fontWeight:700, color:C.text, letterSpacing:'-0.02em' }}>{username}</h1>
-              <Badge tone="success">✓ Verified</Badge>
-              <Badge tone="live">★ Build King</Badge>
             </div>
-            <div style={{ fontFamily:D.body, fontSize:'0.85rem', color:C.textMuted }}>@{username.toLowerCase()} · Bengaluru, Karnataka</div>
+            <div style={{ fontFamily:D.body, fontSize:'0.85rem', color:C.textMuted }}>{user ? '@'+username.toLowerCase() : 'Preview only. Changes here may be lost on refresh.'}</div>
           </div>
-          <Button icon={Edit2} variant="neutral" onClick={() => setEditOpen(true)} style={{ marginBottom:'0.25rem' }}>Edit profile</Button>
+          {user && <Button icon={Edit2} variant="neutral" onClick={() => setEditOpen(true)} style={{ marginBottom:'0.25rem' }}>Edit profile</Button>}
         </div>
 
         <Divider />
         <div style={{ padding:'1.1rem 1.75rem', display:'flex', gap:'2.5rem', flexWrap:'wrap' }}>
-          {[['247','Followers'],['84','Posts'],[String(vehicles.length),'Vehicles'],['12','Badges']].map(([v, l]) => (
+          {[[String(vehicles.length),'Vehicles']].map(([v, l]) => (
             <div key={l}>
               <div style={{ fontFamily:D.display, fontSize:'1.3rem', fontWeight:700, color:C.text, lineHeight:1, fontVariantNumeric:'tabular-nums' }}>{v}</div>
               <div style={{ fontFamily:D.body, fontSize:'0.72rem', color:C.textMuted, marginTop:'0.3rem' }}>{l}</div>

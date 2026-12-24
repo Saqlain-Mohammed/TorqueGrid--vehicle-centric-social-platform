@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
-import { useNavigate } from 'react-router-dom'
+import { Link, useSearchParams, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff } from 'lucide-react'
 
 /* Carbon theme. These resolve to the same custom properties the rest of the
@@ -16,7 +16,7 @@ const C = {
   accentBg:'var(--accent-bg)', dangerBg:'var(--danger-bg)',
   green:'var(--success)', red:'var(--danger)',
 }
-const D = { display:"'Space Grotesk', sans-serif", body:"'Inter', sans-serif" }
+const D = { display:"'Space Grotesk Variable', sans-serif", body:"'Inter Variable', sans-serif" }
 
 const CAR_MAKES = [
   'Toyota','Honda','Ford','BMW','Mercedes','Audi','Volkswagen',
@@ -26,14 +26,15 @@ const CAR_MAKES = [
 ]
 
 function InputField({ label, type='text', value, onChange, placeholder, suffix, error }) {
+  const id = useId()
   const [focused, setFocused] = useState(false)
   return (
     <div style={{ display:'flex', flexDirection:'column', gap:'0.4rem' }}>
-      <label style={{ fontFamily:D.body, fontSize:'0.75rem', fontWeight:600, color: focused ? C.coral : C.textMuted, letterSpacing:'0.06em', textTransform:'uppercase', transition:'color 0.2s' }}>
+      <label htmlFor={id} style={{ fontFamily:D.body, fontSize:'0.75rem', fontWeight:600, color: focused ? C.coral : C.textMuted, letterSpacing:'0.06em', textTransform:'uppercase', transition:'color 0.2s' }}>
         {label}
       </label>
       <div style={{ position:'relative' }}>
-        <input
+        <input id={id} aria-invalid={!!error}
           type={type} value={value} onChange={e => onChange(e.target.value)}
           placeholder={placeholder}
           onFocus={() => setFocused(true)}
@@ -58,13 +59,14 @@ function InputField({ label, type='text', value, onChange, placeholder, suffix, 
 }
 
 function SelectField({ label, value, onChange, options, error }) {
+  const id = useId()
   const [focused, setFocused] = useState(false)
   return (
     <div style={{ display:'flex', flexDirection:'column', gap:'0.4rem' }}>
-      <label style={{ fontFamily:D.body, fontSize:'0.75rem', fontWeight:600, color: focused ? C.coral : C.textMuted, letterSpacing:'0.06em', textTransform:'uppercase', transition:'color 0.2s' }}>
+      <label htmlFor={id} style={{ fontFamily:D.body, fontSize:'0.75rem', fontWeight:600, color: focused ? C.coral : C.textMuted, letterSpacing:'0.06em', textTransform:'uppercase', transition:'color 0.2s' }}>
         {label}
       </label>
-      <select value={value} onChange={e => onChange(e.target.value)}
+      <select id={id} value={value} onChange={e => onChange(e.target.value)}
         onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
         style={{ width:'100%', padding:'0.85rem 1rem', background:C.surface2, border:`1.5px solid ${focused ? C.coral : error ? C.red : C.border}`, borderRadius:12, color: value ? C.text : C.textMuted, fontFamily:D.body, fontSize:'1rem', outline:'none', cursor:'pointer', transition:'border-color 0.2s' }}>
         <option value="">Select...</option>
@@ -97,7 +99,8 @@ function StepDot({ n, active, done }) {
 }
 
 export default function AuthPage() {
-  const [mode, setMode] = useState('login')
+  const [params] = useSearchParams()
+  const [mode, setMode] = useState(params.get('mode') === 'signup' ? 'signup' : 'login')
   const [showPass, setShowPass] = useState(false)
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState({})
@@ -109,18 +112,19 @@ export default function AuthPage() {
     vehicleMake:'', vehicleModel:'', vehicleYear:'', vehicleType:'car'
   })
 
-  const { signIn, signUp, resetPassword } = useAuth()
+  const { signIn, signUp, resetPassword, recovering, updatePassword, signOut, resend } = useAuth()
   const navigate = useNavigate()
 
   const u = (k, v) => {
     setForm(f => ({ ...f, [k]: v }))
-    setErrors(e => ({ ...e, [k]: '' }))
+    setErrors(e => ({ ...e, general:'', [k]: '' }))
+    if (k === 'email') setResetState('idle')
   }
 
   const validateLogin = () => {
     const e = {}
     if (!form.email) e.email = 'Email is required'
-    else if (!/\S+@\S+\.\S+/.test(form.email)) e.email = 'Enter a valid email'
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) e.email = 'Enter a valid email'
     if (!form.password) e.password = 'Password is required'
     setErrors(e)
     return Object.keys(e).length === 0
@@ -128,9 +132,9 @@ export default function AuthPage() {
 
   const validateStep1 = () => {
     const e = {}
-    if (!form.username || form.username.length < 3) e.username = 'At least 3 characters'
+    if (!form.username || form.username.trim().length < 3) e.username = 'At least 3 characters'
     if (!form.email) e.email = 'Email is required'
-    else if (!/\S+@\S+\.\S+/.test(form.email)) e.email = 'Enter a valid email'
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) e.email = 'Enter a valid email'
     if (!form.password || form.password.length < 8) e.password = 'At least 8 characters'
     if (form.password !== form.confirmPassword) e.confirmPassword = 'Passwords do not match'
     setErrors(e)
@@ -140,17 +144,18 @@ export default function AuthPage() {
   const validateStep2 = () => {
     const e = {}
     if (!form.vehicleMake) e.vehicleMake = 'Select a make'
-    if (!form.vehicleModel) e.vehicleModel = 'Enter your model'
-    if (!form.vehicleYear || form.vehicleYear < 1950 || form.vehicleYear > 2026) e.vehicleYear = 'Enter a valid year'
+    if (!form.vehicleModel.trim()) e.vehicleModel = 'Enter your model'
+    if (!form.vehicleYear || form.vehicleYear < 1950 || !Number.isInteger(Number(form.vehicleYear)) || form.vehicleYear > new Date().getFullYear()+1) e.vehicleYear = 'Enter a valid year'
     setErrors(e)
     return Object.keys(e).length === 0
   }
 
   const handleForgot = async () => {
-    if (!form.email || !/\S+@\S+\.\S+/.test(form.email)) {
+    if (!form.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
       setErrors(e => ({ ...e, email: 'Enter your email first, then tap reset' }))
       return
     }
+    setErrors({})
     setResetState('sending')
     const { error } = await resetPassword(form.email)
     if (error) { setResetError(error.message); setResetState('error') }
@@ -159,11 +164,12 @@ export default function AuthPage() {
 
   const handleLogin = async (e) => {
     e.preventDefault()
-    if (!validateLogin()) return
+    if (loading || !validateLogin()) return
     setLoading(true)
     const { error } = await signIn(form.email, form.password)
-    if (error) setErrors({ general: error.message })
-    else navigate('/app')
+    if (error?.code === 'email_not_confirmed') setMode('verify')
+    else if (error) setErrors({ general: error.message })
+    else navigate('/app',{replace:true})
     setLoading(false)
   }
 
@@ -174,81 +180,47 @@ export default function AuthPage() {
 
   const handleSignup = async (e) => {
     e.preventDefault()
-    if (!validateStep2()) return
+    if (loading || !validateStep2()) return
     setLoading(true)
-    const vehicle = { make:form.vehicleMake, model:form.vehicleModel, year:form.vehicleYear, type:form.vehicleType }
-    const { error } = await signUp(form.email, form.password, form.username, vehicle)
+    const vehicle = { make:form.vehicleMake, model:form.vehicleModel.trim(), year:form.vehicleYear, type:form.vehicleType }
+    const { data, error } = await signUp(form.email, form.password, form.username, vehicle)
     if (error) setErrors({ general: error.message })
-    else navigate('/app')
+    else if (data.session) navigate('/app',{replace:true})
+    else setMode('verify')
     setLoading(false)
   }
 
+  if (recovering) return (
+    <main style={{maxWidth:460, margin:'10vh auto',padding:24,color:C.text}}>
+      <form style={{display:'grid',gap:20}} onSubmit={async e=>{
+        e.preventDefault()
+        if (loading) return
+        if (form.password.length < 8) return setErrors({password:'Use at least 8 characters.'})
+        if (form.password !== form.confirmPassword) return setErrors({confirmPassword:'Passwords do not match.'})
+        setLoading(true)
+        const {error} = await updatePassword(form.password)
+        if (error) setErrors({general:error.message})
+        else navigate('/app',{replace:true})
+        setLoading(false)
+      }}>
+        <h1 style={{fontSize:28,fontWeight:700}}>Set a new password</h1>
+        <InputField label="New password" type="password" value={form.password} onChange={v=>u('password',v)} error={errors.password}/>
+        <InputField label="Confirm password" type="password" value={form.confirmPassword} onChange={v=>u('confirmPassword',v)} error={errors.confirmPassword}/>
+        {errors.general && <p role="alert">{errors.general}</p>}
+        <SubmitBtn loading={loading} label="Update password"/>
+        <button type="button" disabled={loading} onClick={async ()=>{
+          const {error}=await signOut()
+          if(error) setErrors({general:error.message})
+          else navigate('/auth',{replace:true})
+        }}>Cancel and sign out</button>
+      </form>
+    </main>
+  )
+
   return (
     <div style={{ minHeight:'100vh', display:'flex', background:C.bg, fontFamily:D.body }}>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
-        @keyframes spin { to { transform: rotate(360deg); } }
-        @keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
-        input::placeholder { color: #8b90a0; }
-        select option { background: #2a2f40; color: #EDEEF0; }
-      `}</style>
-
-      {/* ── LEFT PANEL ── */}
-      <div style={{ width:'52%', display:'flex', flexDirection:'column', justifyContent:'space-between', padding:'3rem', position:'relative', overflow:'hidden', background:'linear-gradient(145deg, #1a1c2a 0%, #2D3142 60%, #1f2230 100%)' }}>
-
-        {/* Background decoration */}
-        <div style={{ position:'absolute', top:-100, right:-100, width:400, height:400, borderRadius:'50%', background:'rgba(76,141,255,0.07)', pointerEvents:'none' }} />
-        <div style={{ position:'absolute', bottom:-80, left:-80, width:300, height:300, borderRadius:'50%', background:'rgba(76,141,255,0.05)', pointerEvents:'none' }} />
-        <div style={{ position:'absolute', inset:0, backgroundImage:'linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px)', backgroundSize:'40px 40px', pointerEvents:'none' }} />
-
-        {/* Logo */}
-        <div style={{ position:'relative', zIndex:1, display:'flex', alignItems:'center', gap:'0.75rem' }}>
-          <div style={{ width:36, height:36, borderRadius:10, background:C.coralSolid, display:'flex', alignItems:'center', justifyContent:'center' }}>
-            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-              <path d="M3 13 L9 3 L15 13" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-              <path d="M5 13 L13 13" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
-            </svg>
-          </div>
-          <span style={{ fontFamily:D.display, fontSize:'1.4rem', fontWeight:700, color:C.text, letterSpacing:'-0.02em' }}>TorqueGrid</span>
-        </div>
-
-        {/* Main copy */}
-        <div style={{ position:'relative', zIndex:1 }}>
-          <div style={{ fontFamily:D.body, fontSize:'0.75rem', fontWeight:600, letterSpacing:'0.2em', textTransform:'uppercase', color:C.coral, marginBottom:'1.5rem' }}>
-            ● The Automotive Social Platform
-          </div>
-          <h1 style={{ fontFamily:D.display, fontSize:'clamp(3rem, 6vw, 5rem)', fontWeight:700, color:C.text, lineHeight:0.95, letterSpacing:'-0.03em', marginBottom:'1.5rem' }}>
-            Your<br/>
-            Machine<span style={{ color:C.coral }}>.</span><br/>
-            Your Story<span style={{ color:C.coral }}>.</span>
-          </h1>
-          <p style={{ fontFamily:D.body, fontSize:'1rem', color:C.textMuted, lineHeight:1.65, maxWidth:400, marginBottom:'2.5rem' }}>
-            The only social platform built around your vehicle. Show it off, connect with crews, track motorsport, and find parts.
-          </p>
-
-          {/* Stats */}
-          <div style={{ display:'flex', gap:'2.5rem', paddingTop:'2rem', borderTop:'1px solid var(--surface-3)' }}>
-            {[['50K+','Enthusiasts'],['120K+','Vehicles'],['340+','Live Events']].map(([num, label]) => (
-              <div key={label}>
-                <div style={{ fontFamily:D.display, fontSize:'1.8rem', fontWeight:700, color:C.coral, lineHeight:1 }}>{num}</div>
-                <div style={{ fontFamily:D.body, fontSize:'0.78rem', color:C.textMuted, marginTop:'0.25rem' }}>{label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Tags */}
-        <div style={{ position:'relative', zIndex:1, display:'flex', gap:'0.5rem', flexWrap:'wrap' }}>
-          {['F1 2026','MotoGP','JDM','Drift','Track Days','Meetups','Mods'].map(tag => (
-            <span key={tag} style={{ fontFamily:D.body, fontSize:'0.75rem', fontWeight:500, padding:'0.3rem 0.75rem', background:'rgba(191,192,192,0.06)', border:'1px solid var(--surface-3)', borderRadius:20, color:C.textMuted }}>
-              {tag}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* ── RIGHT PANEL ── */}
-      <div style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center', padding:'2rem', background:C.bg, overflowY:'auto' }}>
+      <div style={{width:'min(100%, 484px)', margin:'auto', padding:'2rem 1.25rem'}}>
+        <Link to="/" style={{display:'inline-flex', alignItems:'center', minHeight:44, marginBottom:32, fontFamily:"Barlow Condensed", fontSize:30, color:C.text}}>TORQUE<span style={{color:C.coral}}>GRID</span></Link>
         <div style={{ width:'100%', maxWidth:420, animation:'fadeIn 0.4s ease' }}>
 
           {/* ══ LOGIN ══ */}
@@ -274,7 +246,7 @@ export default function AuthPage() {
               </div>
 
               {errors.general && (
-                <div style={{ background:C.dangerBg, border:`1px solid ${C.red}40`, borderRadius:10, padding:'0.75rem 1rem', fontFamily:D.body, fontSize:'0.85rem', color:C.red }}>
+                <div role="alert" style={{ background:C.dangerBg, border:`1px solid ${C.red}`, borderRadius:10, padding:'0.75rem 1rem', fontFamily:D.body, fontSize:'0.85rem', color:C.red }}>
                   {errors.general}
                 </div>
               )}
@@ -288,7 +260,7 @@ export default function AuthPage() {
                   </button>
                   {resetState === 'sent' && (
                     <div style={{ fontFamily:D.body, fontSize:'0.78rem', color:C.green, marginTop:'0.25rem' }}>
-                      Reset link sent — check your inbox.
+                      If the account exists, check your inbox for a reset link.
                     </div>
                   )}
                   {resetState === 'error' && (
@@ -301,7 +273,7 @@ export default function AuthPage() {
 
               <div style={{ textAlign:'center', fontFamily:D.body, fontSize:'0.88rem', color:C.textMuted }}>
                 No account?{' '}
-                <button type="button" onClick={() => { setMode('signup'); setErrors({}) }}
+                <button type="button" onClick={() => { setMode('signup'); setShowPass(false); setErrors({}) }}
                   style={{ color:C.coral, background:'none', border:'none', cursor:'pointer', fontWeight:600, fontSize:'0.88rem' }}>
                   Create one free →
                 </button>
@@ -363,7 +335,7 @@ export default function AuthPage() {
 
               <div style={{ textAlign:'center', fontFamily:D.body, fontSize:'0.88rem', color:C.textMuted }}>
                 Already have an account?{' '}
-                <button type="button" onClick={() => { setMode('login'); setErrors({}) }}
+                <button type="button" onClick={() => { setMode('login'); setShowPass(false); setErrors({}) }}
                   style={{ color:C.coral, background:'none', border:'none', cursor:'pointer', fontWeight:600, fontSize:'0.88rem' }}>
                   Sign in
                 </button>
@@ -389,7 +361,7 @@ export default function AuthPage() {
 
               {/* Vehicle type toggle */}
               <div>
-                <label style={{ fontFamily:D.body, fontSize:'0.75rem', fontWeight:600, color:C.textMuted, letterSpacing:'0.06em', textTransform:'uppercase', display:'block', marginBottom:'0.5rem' }}>Vehicle Type</label>
+                <span style={{ fontFamily:D.body, fontSize:'0.75rem', fontWeight:600, color:C.textMuted, letterSpacing:'0.06em', textTransform:'uppercase', display:'block', marginBottom:'0.5rem' }}>Vehicle Type</span>
                 <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'0.75rem' }}>
                   {[['car','🚗 Car'],['bike','🏍️ Bike']].map(([val, label]) => (
                     <button key={val} type="button" onClick={() => u('vehicleType', val)}
@@ -407,12 +379,12 @@ export default function AuthPage() {
               </div>
 
               {errors.general && (
-                <div style={{ background:C.dangerBg, border:`1px solid ${C.red}40`, borderRadius:10, padding:'0.75rem 1rem', fontFamily:D.body, fontSize:'0.85rem', color:C.red }}>
+                <div role="alert" style={{ background:C.dangerBg, border:`1px solid ${C.red}`, borderRadius:10, padding:'0.75rem 1rem', fontFamily:D.body, fontSize:'0.85rem', color:C.red }}>
                   {errors.general}
                 </div>
               )}
 
-              <SubmitBtn loading={loading} label="Next: Verify Email" icon="→" />
+              <SubmitBtn loading={loading} label="Create account" icon="→" />
 
               <button type="button" onClick={() => setMode('signup')}
                 style={{ background:'none', border:'none', cursor:'pointer', fontFamily:D.body, fontSize:'0.85rem', color:C.textMuted, textAlign:'center', padding:'0.25rem' }}>
@@ -432,37 +404,20 @@ export default function AuthPage() {
                 <StepDot n="3" active={true} done={false} />
               </div>
 
-              <div style={{ width:80, height:80, borderRadius:'50%', background:'rgba(94,170,126,0.12)', border:'2px solid rgba(94,170,126,0.3)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'2.5rem', margin:'1rem auto 0' }}>
-                📧
-              </div>
-
-              <div>
-                <h2 style={{ fontFamily:D.display, fontSize:'2rem', fontWeight:700, color:C.text, lineHeight:1, marginBottom:'0.5rem', letterSpacing:'-0.02em' }}>Check your inbox</h2>
-                <p style={{ fontFamily:D.body, fontSize:'0.9rem', color:C.textMuted, lineHeight:1.6 }}>
-                  We sent a verification link to<br/>
-                  <strong style={{ color:C.text }}>{form.email}</strong>
-                </p>
-              </div>
-
-              <div style={{ background:C.surface, border:`1px solid ${C.border}`, borderRadius:14, padding:'1.25rem', textAlign:'left' }}>
-                <div style={{ fontFamily:D.body, fontSize:'0.82rem', color:C.textMuted, lineHeight:1.7 }}>
-                  <div style={{ display:'flex', alignItems:'center', gap:'0.5rem', marginBottom:'0.5rem' }}><span style={{ color:C.green }}>✓</span> Account created successfully</div>
-                  <div style={{ display:'flex', alignItems:'center', gap:'0.5rem', marginBottom:'0.5rem' }}><span style={{ color:C.green }}>✓</span> {form.vehicleType === 'bike' ? '🏍️' : '🚗'} {form.vehicleYear} {form.vehicleMake} {form.vehicleModel} added</div>
-                  <div style={{ display:'flex', alignItems:'center', gap:'0.5rem' }}><span style={{ color:C.coral }}>◎</span> Email verification pending</div>
-                </div>
-              </div>
-
-              <button onClick={() => navigate('/app')}
-                style={{ width:'100%', padding:'0.95rem', backgroundColor:C.coralSolid, border:'none', borderRadius:12, color:'#fff', fontFamily:D.body, fontWeight:700, fontSize:'0.95rem', cursor:'pointer', transition:'background-color 0.2s' }}
-                onMouseEnter={e => e.currentTarget.style.background=C.coralDim}
-                onMouseLeave={e => e.currentTarget.style.background=C.coral}>
-                Enter Your Garage →
-              </button>
-
-              <div style={{ fontFamily:D.body, fontSize:'0.82rem', color:C.textMuted }}>
-                Didn't get the email?{' '}
-                <button style={{ color:C.coral, background:'none', border:'none', cursor:'pointer', fontWeight:600, fontSize:'0.82rem' }}>Resend</button>
-              </div>
+              <h2 style={{fontSize:28,fontWeight:700,color:C.text}}>Check your inbox</h2>
+              <p style={{color:C.textSoft}}>Open the confirmation link sent to {form.email.trim()} before signing in.</p>
+              <p role="status" style={{color:C.text}}>{errors.general}</p>
+              <button disabled={loading} style={{color:C.coral,minHeight:44}} onClick={async ()=>{
+                setLoading(true)
+                const {error}=await resend(form.email)
+                setErrors({general:error?.message || 'Check your inbox and spam folder for the new link.'})
+                setLoading(false)
+              }}>{loading?'Sending…':'Resend confirmation'}</button>
+              <button style={{color:C.text,minHeight:44}} onClick={()=>{
+                setErrors({})
+                setShowPass(false)
+                setMode('login')
+              }}>Back to sign in</button>
             </div>
           )}
 

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { guestMode } from '../lib/access'
 import { supabase, isSupabaseConfigured } from '../lib/supabase'
 import { notify } from '../components/ui/Toast'
 
@@ -12,7 +13,7 @@ import { notify } from '../components/ui/Toast'
  * failure, so a click never leaves the button in a lying state.
  */
 
-const LS_PREFIX = 'torquegrid:'
+const LS_PREFIX = guestMode ? 'torquegrid:guest:' : 'torquegrid:'
 
 function readLocal(bucket) {
   try { return new Set(JSON.parse(localStorage.getItem(LS_PREFIX + bucket) || '[]')) }
@@ -41,7 +42,7 @@ export function useToggleState(bucket, id, remote) {
   // device still shows the right state.
   useEffect(() => {
     let cancelled = false
-    if (!isSupabaseConfigured || !remote?.check || id == null) return
+    if (guestMode || !isSupabaseConfigured || !remote?.check || id == null) return
     remote.check(id)
       .then(v => { if (!cancelled && typeof v === 'boolean') setActive(v) })
       .catch(() => { /* keep the local value */ })
@@ -71,7 +72,7 @@ export function useToggleState(bucket, id, remote) {
     writeLocal(bucket, local)
     broadcast(bucket, id, next)
 
-    if (isSupabaseConfigured && remote) {
+    if (!guestMode && isSupabaseConfigured && remote) {
       try {
         const { error } = next ? await remote.add(id) : await remote.remove(id)
         // A duplicate insert means the server already agrees with us.
