@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom'
 import { useState } from 'react'
 import { Wrench, Settings2, Sparkles, ClipboardCheck, Shield, LifeBuoy, ChevronLeft, MapPin, CheckCircle2, Star } from 'lucide-react'
 import { C, D, R, SHADOW, SERIES } from '../../lib/theme'
@@ -159,7 +160,9 @@ function ProviderCard({ p, serviceType }) {
 
 /* ── Page ───────────────────────────────────────────────── */
 export default function ServicesPage() {
-  const [active, setActive] = useState(null)
+  const [params, setParams] = useSearchParams()
+  const active = SERVICES.find(service => service.id === params.get('service'))
+  const setActive = service => setParams(service ? {service:service.id} : {})
 
   if (active) {
     const providers = PROVIDERS[active.id] ?? GENERIC(active)

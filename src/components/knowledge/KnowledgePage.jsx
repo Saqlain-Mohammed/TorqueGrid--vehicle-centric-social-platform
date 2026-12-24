@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom'
 import { useState, useDeferredValue } from 'react'
 import { Car, Bike, Wrench, Cpu, Disc, Layers, Zap, Flag, BookOpen, Gauge, Search as SearchIcon } from 'lucide-react'
 import { C, D, R, SHADOW } from '../../lib/theme'
@@ -114,7 +115,9 @@ function GuideModal({ item: itemProp, onClose }) {
 
 /* ── Page ───────────────────────────────────────────────── */
 export default function KnowledgePage() {
-  const [tab, setTab]         = useState('specs')
+  const [params, setParams] = useSearchParams()
+  const tab = params.get('tab') === 'guides' ? 'guides' : 'specs'
+  const setTab = value => setParams({tab:value})
   const [search, setSearch]   = useState('')
   const [specItem, setSpec]   = useState(null)
   const [guideItem, setGuide] = useState(null)

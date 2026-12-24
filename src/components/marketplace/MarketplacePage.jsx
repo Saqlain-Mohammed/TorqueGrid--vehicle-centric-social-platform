@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom'
 import { useState, useRef } from 'react'
 import { ChevronLeft, ChevronRight, BadgeCheck, MapPin, Gauge, Settings2, Heart, ImageOff, Car, Wrench, CheckCircle2, Upload } from 'lucide-react'
 import { C, D, R, SHADOW } from '../../lib/theme'
@@ -411,7 +412,9 @@ function PartCard({ item, onOpen }) {
 
 /* ── Page ───────────────────────────────────────────────── */
 export default function MarketplacePage() {
-  const [tab, setTab]           = useState('vehicles')
+  const [params, setParams] = useSearchParams()
+  const tab = params.get('tab') === 'parts' ? 'parts' : 'vehicles'
+  const setTab = value => setParams({tab:value})
   const [search, setSearch]     = useState('')
   const [typeFilter, setType]   = useState('All')
   const [catFilter, setCat]     = useState('All')
