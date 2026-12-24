@@ -52,11 +52,11 @@ export const C = {
  * Data-series colours for differentiating cards, teams, and categories.
  * These stay literal hex because callers append alpha (`${tone}1F`).
  */
-export const SERIES = ['#4C8DFF', '#F59E0B', '#10B981', '#A855F7', '#F43F5E', '#06B6D4']
+export const SERIES = ['#FF834B', '#F59E0B', '#10B981', '#C7A275', '#F43F5E', '#06B6D4']
 
 export const D = {
-  display:  "'Space Grotesk', sans-serif",
-  body:     "'Inter', sans-serif",
+  display:  "'Space Grotesk Variable', sans-serif",
+  body:     "'Inter Variable', sans-serif",
   headline: "'Barlow Condensed', sans-serif",
 }
 
@@ -91,7 +91,7 @@ export function getStoredTheme() {
   if (typeof window === 'undefined') return 'dark'
   const saved = localStorage.getItem(THEME_KEY)
   if (saved === 'light' || saved === 'dark') return saved
-  return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+  return 'dark'
 }
 
 export function applyTheme(theme) {

@@ -36,7 +36,7 @@ createRoot(document.getElementById('root')).render(
               border: '1px solid var(--border-mid)',
               boxShadow: 'var(--shadow-lg)',
               borderRadius: '12px',
-              fontFamily: "'Inter', sans-serif",
+              fontFamily: "'Inter Variable', sans-serif",
               fontSize: '0.875rem',
             },
             success: { iconTheme: { primary: 'var(--success)', secondary: 'var(--surface-2)' } },

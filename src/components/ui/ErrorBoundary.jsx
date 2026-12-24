@@ -32,14 +32,14 @@ export default class ErrorBoundary extends Component {
           }}>⚠</div>
 
           <h2 style={{
-            fontFamily: "'Space Grotesk', sans-serif", fontSize: '1.2rem', fontWeight: 700,
+            fontFamily: "'Space Grotesk Variable', sans-serif", fontSize: '1.2rem', fontWeight: 700,
             color: 'var(--text, #F4F6F8)', marginBottom: '0.5rem',
           }}>
             Something went wrong
           </h2>
 
           <p style={{
-            fontFamily: "'Inter', sans-serif", fontSize: '0.875rem', lineHeight: 1.6,
+            fontFamily: "'Inter Variable', sans-serif", fontSize: '0.875rem', lineHeight: 1.6,
             color: 'var(--text-muted, #6C7583)', marginBottom: '1.5rem',
           }}>
             {this.state.error?.message || 'An unexpected error occurred while rendering this view.'}
@@ -49,7 +49,7 @@ export default class ErrorBoundary extends Component {
             <button
               onClick={() => this.setState({ hasError: false, error: null })}
               style={{
-                fontFamily: "'Inter', sans-serif", fontSize: '0.875rem', fontWeight: 600,
+                fontFamily: "'Inter Variable', sans-serif", fontSize: '0.875rem', fontWeight: 600,
                 padding: '0.65rem 1.4rem', borderRadius: 12, cursor: 'pointer',
                 background: 'var(--accent, #4C8DFF)', color: '#fff', border: 'none',
               }}>
@@ -58,7 +58,7 @@ export default class ErrorBoundary extends Component {
             <button
               onClick={() => { window.location.href = '/app' }}
               style={{
-                fontFamily: "'Inter', sans-serif", fontSize: '0.875rem', fontWeight: 600,
+                fontFamily: "'Inter Variable', sans-serif", fontSize: '0.875rem', fontWeight: 600,
                 padding: '0.65rem 1.4rem', borderRadius: 12, cursor: 'pointer',
                 background: 'transparent', color: 'var(--text-soft, #A3ABB8)',
                 border: '1px solid var(--border-mid, rgba(255,255,255,0.10))',

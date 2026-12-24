@@ -1,5 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700;800;900&display=swap');
-
+@import "@fontsource/barlow-condensed/latin-900.css";
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource-variable/space-grotesk/index.css";
 @import "tailwindcss";
 
 :root {
@@ -82,8 +83,8 @@
 
   /* Legacy aliases — HeroSection keeps its own palette */
   --coral: #EF8354;
-  --font-display: 'Space Grotesk', sans-serif;
-  --font-body:    'Inter', sans-serif;
+  --font-display: 'Space Grotesk Variable', sans-serif;
+  --font-body:    'Inter Variable', sans-serif;
   --font-headline:'Barlow Condensed', sans-serif;
 }
 
@@ -96,11 +97,11 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg:         #0B0D11;
-  --bg-subtle:  #0F1217;
-  --surface:    #14181F;
-  --surface-2:  #1B2029;
-  --surface-3:  #242A35;
+  --bg:         #090909;
+  --bg-subtle:  #101010;
+  --surface:    #151515;
+  --surface-2:  #202020;
+  --surface-3:  #2A2A2A;
 
   --border:     rgba(255,255,255,0.06);
   --border-mid: rgba(255,255,255,0.10);
@@ -108,19 +109,19 @@
 
   --text:       #F4F6F8;
   --text-soft:  #A3ABB8;
-  --text-muted: #7E8795;
-  --text-dim:   #5A626F;
+  --text-muted: #A7A7A7;
+  --text-dim:   #999999;
 
   /* `--accent` is for text, icons and borders — it reads 5.5:1 on surface.
      Solid fills that carry white text need a deeper blue to clear AA, so
      buttons use `--accent-solid` instead of the display accent. */
-  --accent:        #4C8DFF;
-  --accent-hi:     #6BA1FF;
-  --accent-lo:     #2E6FE0;
-  --accent-solid:  #2E6FE0;
-  --accent-solid-hi: #2560C9;
-  --accent-bg:  rgba(76,141,255,0.12);
-  --accent-br:  rgba(76,141,255,0.28);
+  --accent:        #FF834B;
+  --accent-hi:     #FFA071;
+  --accent-lo:     #C13D09;
+  --accent-solid:  #C13D09;
+  --accent-solid-hi: #AA3405;
+  --accent-bg:  rgba(255,106,32,0.12);
+  --accent-br:  rgba(255,106,32,0.28);
 
   --live:       #FF9F0A;
   --live-bg:    rgba(255,159,10,0.12);
@@ -130,13 +131,13 @@
   --danger-bg:  rgba(255,69,58,0.12);
 
   --img-outline: rgba(255,255,255,0.10);
-  --nav-bg:      rgba(11,13,17,0.78);
+  --nav-bg:      rgba(9,9,9,0.78);
   --scrim:       rgba(4,6,10,0.72);
 
   --shadow-sm: 0 1px 2px rgba(0,0,0,0.28), 0 0 0 1px rgba(255,255,255,0.04);
   --shadow-md: 0 2px 4px rgba(0,0,0,0.22), 0 8px 24px rgba(0,0,0,0.30), 0 0 0 1px rgba(255,255,255,0.05);
   --shadow-lg: 0 4px 8px rgba(0,0,0,0.26), 0 16px 48px rgba(0,0,0,0.40), 0 0 0 1px rgba(255,255,255,0.06);
-  --shadow-accent: 0 4px 16px rgba(76,141,255,0.28), 0 1px 2px rgba(0,0,0,0.3);
+  --shadow-accent: 0 4px 16px rgba(255,106,32,0.28), 0 1px 2px rgba(0,0,0,0.3);
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -159,16 +160,16 @@
 
   --text:       #0E1116;
   --text-soft:  #3F4754;
-  --text-muted: #6B7382;
-  --text-dim:   #99A0AC;
+  --text-muted: #555555;
+  --text-dim:   #565656;
 
-  --accent:        #2563EB;
-  --accent-hi:     #1D4FD7;
-  --accent-lo:     #1A44BD;
-  --accent-solid:  #2563EB;
-  --accent-solid-hi: #1A44BD;
-  --accent-bg:  rgba(37,99,235,0.09);
-  --accent-br:  rgba(37,99,235,0.28);
+  --accent:        #AF3606;
+  --accent-hi:     #9C3306;
+  --accent-lo:     #892800;
+  --accent-solid:  #AF3606;
+  --accent-solid-hi: #892800;
+  --accent-bg:  rgba(168,54,6,0.09);
+  --accent-br:  rgba(168,54,6,0.28);
 
   --live:       #A65208;
   --live-bg:    rgba(194,101,11,0.10);
@@ -184,10 +185,10 @@
   --shadow-sm: 0 1px 2px rgba(15,20,30,0.06), 0 0 0 1px rgba(15,20,30,0.05);
   --shadow-md: 0 1px 3px rgba(15,20,30,0.07), 0 8px 24px rgba(15,20,30,0.08), 0 0 0 1px rgba(15,20,30,0.05);
   --shadow-lg: 0 2px 6px rgba(15,20,30,0.08), 0 16px 48px rgba(15,20,30,0.14), 0 0 0 1px rgba(15,20,30,0.06);
-  --shadow-accent: 0 4px 16px rgba(37,99,235,0.24), 0 1px 2px rgba(15,20,30,0.10);
+  --shadow-accent: 0 4px 16px rgba(168,54,6,0.24), 0 1px 2px rgba(15,20,30,0.10);
 }
 
-*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:where(*, *::before, *::after) { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 
 body {
@@ -481,7 +482,7 @@ img { outline: 1px solid var(--img-outline); outline-offset: -1px; }
 /* Navbar collapses to logo + controls; the bottom tab bar takes over. */
 .tg-mobile-nav { display: none; }
 
-@media (max-width: 860px) {
+@media (max-width: 1100px) {
   .tg-nav-links { display: none !important; }
 
   .tg-mobile-nav {
@@ -522,4 +523,21 @@ img { outline: 1px solid var(--img-outline); outline-offset: -1px; }
     animation: none !important;
   }
   html { scroll-behavior: auto; }
+}
+
+
+.tg-account-label {max-width:8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tg-finder {margin:auto; width:min(440px,92vw);max-height:80dvh;padding:12px;background:var(--surface);color:var(--text);border:1px solid var(--border-mid);border-radius:16px}
+.tg-finder::backdrop {background:var(--scrim)}
+.tg-finder form {display:flex;border-bottom:1px solid var(--border);margin-bottom:8px}
+.tg-finder input {flex:1;min-width:0;padding:12px;font-size:16px}
+.tg-finder button,.tg-finder p {display:block;text-align:left;padding:12px;min-height:44px;border-radius:8px}
+.tg-finder button {cursor:pointer}
+.tg-finder > button {width:100%}
+.tg-finder button:hover {background:var(--surface-3)}
+@media(max-width:600px){
+  .tg-header > div {padding:0 12px!important;gap:4px!important;justify-content:space-between}
+  .tg-header > div > button {font-size:22px!important}
+  .tg-profile .tg-account-label,.tg-profile > svg {display:none}
+  .tg-profile {padding:4px!important}
 }
