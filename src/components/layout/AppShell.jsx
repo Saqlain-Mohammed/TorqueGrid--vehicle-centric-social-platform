@@ -1,9 +1,10 @@
+import toast from 'react-hot-toast'
 import { useState, useRef, useEffect } from 'react'
 import { Routes, Route, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { Search, Bell, LogOut, ChevronDown, X, Inbox } from 'lucide-react'
 import { useUnreadCount, useNotifications, useMarkAllRead, useMarkRead } from '../../hooks/useNotifications'
-import { C, D, R, SHADOW } from '../../lib/theme'
+import { C, D, R } from '../../lib/theme'
 import { Avatar, Dropdown, MenuItem, Divider, IconButton } from '../ui/Primitives'
 import ThemeToggle from '../ui/ThemeToggle'
 import HeroSection     from '../explore/HeroSection'
@@ -35,8 +36,18 @@ function timeAgo(iso) {
 export default function AppShell() {
   const { user, signOut } = useAuth()
   const navigate = useNavigate()
-  const [searchOpen,  setSearchOpen]  = useState(false)
-  const [searchVal,   setSearchVal]   = useState('')
+  const searchDialog = useRef(null)
+  const [query,setQuery] = useState('')
+  const results = [...NAV_ITEMS,
+    { path:'explore/garage', label:'Garage' },
+    { path:'explore/reels', label:'Reels' },
+    { path:'explore/news', label:'News' },
+  ].filter(item=>item.label.toLowerCase().includes(query.trim().toLowerCase()))
+  function openPage(item) {
+    if (!item) return
+    searchDialog.current.close()
+    navigate('/app/'+item.path)
+  }
   const [profileOpen, setProfileOpen] = useState(false)
   const [notifOpen,   setNotifOpen]   = useState(false)
   const profileRef = useRef(null)
@@ -61,7 +72,7 @@ export default function AppShell() {
   return (
     <div style={{ minHeight: '100vh', background: C.bg }}>
 
-      <header style={{
+      <header className="tg-header" style={{
         position: 'fixed', top: 0, left: 0, right: 0, zIndex: 200,
         background: 'var(--nav-bg)',
         backdropFilter: 'blur(24px) saturate(180%)',
@@ -115,28 +126,20 @@ export default function AppShell() {
           {/* Controls */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', flexShrink: 0 }}>
 
-            {searchOpen ? (
-              <div style={{
-                display: 'flex', alignItems: 'center', gap: '0.5rem', height: 40,
-                background: C.surface2, border: `1px solid ${C.accentBr}`,
-                borderRadius: R.md, padding: '0 0.85rem',
-              }}>
-                <Search size={15} color={C.textMuted} />
-                <input autoFocus value={searchVal} onChange={e => setSearchVal(e.target.value)}
-                  placeholder="Search cars, mods, people…"
-                  onKeyDown={e => { if (e.key === 'Escape') { setSearchOpen(false); setSearchVal('') } }}
-                  style={{ background: 'none', border: 'none', outline: 'none', color: C.text, fontFamily: D.body, fontSize: '0.85rem', width: 210 }} />
-                <button onClick={() => { setSearchOpen(false); setSearchVal('') }} aria-label="Close search"
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: C.textMuted, display: 'flex', padding: 2 }}>
-                  <X size={14} />
-                </button>
-              </div>
-            ) : (
-              <IconButton icon={Search} label="Search" onClick={() => setSearchOpen(true)} />
-            )}
-
+            <IconButton icon={Search} label="Find a page" onClick={()=>searchDialog.current.showModal()} />
+            <dialog ref={searchDialog} className="tg-finder" aria-label="Find a page"
+              onClose={()=>setQuery('')} onClick={e=>{if(e.target===searchDialog.current) searchDialog.current.close()}}>
+              <form onSubmit={e=>{e.preventDefault();openPage(results[0])}}>
+                <input autoFocus aria-label="Search pages" placeholder="Search pages" value={query}
+                  onChange={e=>setQuery(e.target.value)}/>
+                <button type="button" aria-label="Close search" onClick={()=>searchDialog.current.close()}><X size={18}/></button>
+              </form>
+              {results.map(item=><button key={item.path} onClick={()=>openPage(item)}>{item.label}</button>)}
+              {!results.length && <p role="status">No matching pages. Try Garage or News.</p>}
+            </dialog>
             <ThemeToggle />
 
+            {user && <>
             {/* Notifications */}
             <div ref={notifRef} style={{ position: 'relative' }}>
               <button onClick={() => setNotifOpen(o => !o)} aria-label="Notifications" className="t-press"
@@ -201,7 +204,7 @@ export default function AppShell() {
 
             {/* Profile */}
             <div ref={profileRef} style={{ position: 'relative', marginLeft: '0.35rem' }}>
-              <button onClick={() => setProfileOpen(o => !o)} className="t-press"
+              <button className="tg-profile t-press" aria-label="Account menu" aria-expanded={profileOpen} onClick={() => setProfileOpen(o => !o)}
                 style={{
                   display: 'flex', alignItems: 'center', gap: '0.5rem', height: 40,
                   background: profileOpen ? C.surface3 : C.surface2,
@@ -210,7 +213,7 @@ export default function AppShell() {
                   transition: 'background-color 150ms cubic-bezier(0.22,1,0.36,1), scale 150ms cubic-bezier(0.22,1,0.36,1)',
                 }}>
                 <Avatar name={username} size={30} />
-                <span style={{ fontFamily: D.body, fontSize: '0.825rem', fontWeight: 600, color: C.text }}>{username}</span>
+                <span className="tg-account-label" style={{ fontFamily: D.body, fontSize: '0.825rem', fontWeight: 600, color: C.text }}>{username}</span>
                 <ChevronDown size={13} color={C.textMuted}
                   style={{ rotate: profileOpen ? '180deg' : '0deg', transition: 'rotate 250ms cubic-bezier(0.22,1,0.36,1)' }} />
               </button>
@@ -222,12 +225,13 @@ export default function AppShell() {
                 </div>
                 <Divider />
                 <div style={{ padding: '0.35rem' }}>
-                  <MenuItem icon={LogOut} danger onClick={async () => { setProfileOpen(false); await signOut(); navigate('/auth') }}>
+                  <MenuItem icon={LogOut} danger onClick={async () => { setProfileOpen(false); const {error} = await signOut(); if (error) toast.error(error.message); else navigate('/auth',{replace:true}) }}>
                     Sign out
                   </MenuItem>
                 </div>
               </Dropdown>
             </div>
+            </>}
           </div>
         </div>
       </header>

@@ -1,16 +1,13 @@
 import { NavLink } from 'react-router-dom'
-import { Home, Compass, Users, ShoppingBag, BookOpen, Wrench } from 'lucide-react'
+import { Compass, Users, ShoppingBag, BookOpen, Wrench } from 'lucide-react'
 import { C, D, R } from '../../lib/theme'
 
 /**
- * Bottom tab bar for viewports where the header nav is hidden (<= 860px).
+ * Bottom tab bar for viewports where the header nav is hidden (<= 1100px).
  *
- * Without this the primary sections are unreachable on a phone — the header
- * collapses to logo + controls and nothing replaces the links. Mirrors
- * NAV_ITEMS in AppShell; keep the two in step.
+ * The header wordmark links home, leaving five destinations here.
  */
 const TABS = [
-  { path: '',            label: 'Home',    Icon: Home },
   { path: 'explore',     label: 'Explore', Icon: Compass },
   { path: 'community',   label: 'Crews',   Icon: Users },
   { path: 'marketplace', label: 'Market',  Icon: ShoppingBag },
